@@ -1,0 +1,25 @@
+.DS_Store
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Database backups
+*.sql
+*.zip
+*.bak
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Log files
+*.log
+
+# Database credentials
+/includes/db.php
+
+# User uploads
+/uploads/
+/assets/uploads/

@@ -1,0 +1,79 @@
+<?php
+
+session_start();
+
+require_once '../../includes/db.php';
+require_once '../../includes/admin_auth.php';
+require_once '../../includes/csrf.php';
+
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+
+    header(
+        "Location: ../community_posts.php"
+    );
+
+    exit;
+}
+
+
+if (
+    !verify_csrf_token(
+        $_POST['csrf_token'] ?? ''
+    )
+) {
+
+    header(
+        "Location: ../community_posts.php?delete=csrf_error"
+    );
+
+    exit;
+}
+
+
+$post_id =
+    isset($_POST['post_id'])
+    ? (int) $_POST['post_id']
+    : 0;
+
+
+if ($post_id <= 0) {
+
+    header(
+        "Location: ../community_posts.php?delete=invalid"
+    );
+
+    exit;
+}
+
+
+$sql = "
+    DELETE FROM community_posts
+    WHERE post_id = ?
+";
+
+
+$stmt =
+    mysqli_prepare(
+        $conn,
+        $sql
+    );
+
+
+mysqli_stmt_bind_param(
+    $stmt,
+    "i",
+    $post_id
+);
+
+
+mysqli_stmt_execute($stmt);
+
+mysqli_stmt_close($stmt);
+
+
+header(
+    "Location: ../community_posts.php?delete=success"
+);
+
+exit;
